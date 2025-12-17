@@ -1,0 +1,57 @@
+﻿use mydb;
+select od.*,(select customer_id from orders as o 
+where od.order_id=o.id) as customer_id
+from order_details as od;
+
+
+select od.*
+from order_details as od
+where order_id in (select id  from orders where orders.shipper_id = 3  )
+;
+
+
+
+
+select temp.order_id, AVG (temp.quantity) 
+from (select * from order_details where quantity>10) as temp 
+group by temp.order_id;
+
+
+
+
+with temp1 as (select * from order_details where quantity>10) 
+select temp1.order_id, AVG (temp1.quantity) from temp1
+group by temp1.order_id;
+
+
+
+
+
+
+DROP FUNCTION IF EXISTS new_function;
+
+
+delimiter //
+CREATE FUNCTION new_function (
+num1 float,
+num2 float
+)
+RETURNS float
+no sql
+deterministic
+
+
+BEGIN
+declare resalt float;
+
+
+set resalt = num1/num2;
+RETURN resalt;
+END
+
+
+//delimiter ;
+
+
+select new_function (quantity, 10) as quantity
+from order_details;
